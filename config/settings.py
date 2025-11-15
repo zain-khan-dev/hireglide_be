@@ -11,8 +11,13 @@ class Settings:
     
     def __init__(self):
         # Database settings
-        self.DATABASE_URL = os.getenv('DATABASE_URL', 'postgresql+asyncpg://user:password@localhost:5432/hireglide')
-        self.REDIS_URL = os.getenv('REDIS_URL', 'redis://localhost:6379')
+        self.DATABASE_TYPE = os.getenv('DATABASE_TYPE', 'postgresql')  # 'postgresql' or 'sqlite'
+        
+        if self.DATABASE_TYPE == 'sqlite':
+            self.DATABASE_URL = os.getenv('DATABASE_URL', 'sqlite+aiosqlite:///./jobs.db')
+            self.SQLITE_PATH = os.getenv('SQLITE_PATH', './jobs.db')
+        else:
+            self.DATABASE_URL = os.getenv('DATABASE_URL', 'postgresql+asyncpg://hireglide:pass_hireglide@localhost:5432/hireglide')
         
         # Security settings
         self.SECRET_KEY = os.getenv('SECRET_KEY', 'your-secret-key-here')
@@ -39,6 +44,11 @@ class Settings:
         self.BROWSER_HEADLESS = os.getenv('BROWSER_HEADLESS', 'True').lower() == 'true'
         self.BROWSER_TIMEOUT = int(os.getenv('BROWSER_TIMEOUT', '30000'))  # 30 seconds
         self.PAGE_LOAD_TIMEOUT = int(os.getenv('PAGE_LOAD_TIMEOUT', '60000'))  # 60 seconds
+        
+        # Proxy settings - currently disabled as no working proxy available
+        self.PROXY_SERVER = os.getenv('PROXY_SERVER', '')  # Empty string disables proxy
+        self.PROXY_USERNAME = os.getenv('PROXY_USERNAME', '')  # Add username if required
+        self.PROXY_PASSWORD = os.getenv('PROXY_PASSWORD', '')  # Add password if required
         
         # Output settings
         self.OUTPUT_DIR = os.getenv('OUTPUT_DIR', 'output')
